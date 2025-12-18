@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Склад - Атоммаш</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #255dac;
+            --dark: #0e1e40;
+            --light: #f8fafc;
+        }
+        body {
+            background-color: var(--light);
+            color: #15326d;
+        }
+        .navbar-dark {
+            background-color: var(--primary) !important;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: #ffffff !important;
+        }
+        .stock-card {
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        .stock-card:hover {
+            transform: translateY(-3px);
+        }
+        .badge-stock {
+            font-weight: 600;
+            padding: 0.4em 0.8em;
+        }
+        .badge-in-stock { background-color: #d1ecf1; color: #0c5460; }
+        .badge-reserved { background-color: #fff3cd; color: #856404; }
+        .badge-shipped { background-color: #e2e3e5; color: #383d41; }
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .filters select, .filters input {
+            border-radius: 6px;
+            padding: 6px 12px;
+        }
+        footer {
+            background: linear-gradient(135deg, var(--dark) 0%, #111523 100%);
+            color: white;
+            margin-top: 40px;
+        }
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навбар -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container d-flex align-items-center">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="fa-solid fa-atom me-2"></i>
+                Атоммаш
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            О компании
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="history.html">История</a></li>
+                            <li><a class="dropdown-item" href="production.html">Производство</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="#reviews">Обратная связь</a></li>
+                    <li class="nav-item"><a class="nav-link" href="map.html">Карта заказов</a></li>
+                    <li class="nav-item"><a class="nav-link" href="safety.html">Основы безопасности</a></li>
+                    <li class="nav-item"><a class="nav-link" href="forum.html">Форум</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="sklad.html">Склад</a></li>
+                    <li class="nav-item"><a class="nav-link" href="remont.html">Заявки на ремонт</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Заголовок -->
+    <div class="container my-5">
+        <h1 class="text-center mb-4">Склад АО «Атоммаш»</h1>
+        <p class="text-center text-muted mb-4">Актуальное состояние складских запасов готовой продукции</p>
+
+        <!-- Фильтры -->
+        <div class="filters">
+            <select id="statusFilter" class="form-select" style="width: auto;">
+                <option value="">Все статусы</option>
+                <option value="in-stock">В наличии</option>
+                <option value="reserved">В резерве</option>
+                <option value="shipped">Отгружено</option>
+            </select>
+            <input type="text" id="searchInput" class="form-control" placeholder="Поиск по изделию..." style="max-width: 300px;">
+        </div>
+
+        <!-- Сетка склада -->
+        <div class="row g-4" id="stockGrid">
+            <!-- Карточки будут генерироваться скриптом -->
+        </div>
+    </div>
+
+    <section class="container my-5" id="reviews">
+        <h2 class="text-center mb-4">Обратная связь</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <form>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Ваше имя</label>
+                        <input type="text" class="form-control" id="name" placeholder="ФИО">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Ваш email</label>
+                        <input type="email" class="form-control" id="email" placeholder="email">
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Ваш телефон</label>
+                        <input type="tel" class="form-control" id="phone" placeholder="Номер телефона">
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Сообщение</label>
+                        <textarea class="form-control" id="message" rows="4" placeholder="Текст сообщения"></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="agreement">
+                        <label class="form-check-label" for="agreement">Согласен с условиями обработки персональных данных</label>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h5>Контакты</h5>
+                    <p><i class="fas fa-map-marker-alt me-2"></i>г. Волгодонск, Жуковское шоссе 10</p>
+                    <p><i class="fas fa-phone me-2"></i>+7 (988) 537-23-97</p>
+                </div>
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h5>Соцсети</h5>
+                    <div class="social-links d-flex">
+                        <a href="https://vk.com/klooooown  " class="text-white me-3"><i class="fab fa-vk fa-2x"></i></a>
+                        <a href="https://t.me/thevezzy1  " class="text-white me-3"><i class="fab fa-telegram fa-2x"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group mb-2">
+                        <input type="email" class="form-control" placeholder="Email для рассылки">
+                        <button class="btn btn-primary" type="button">Подписаться</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal для увеличения фото -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImg" class="img-fluid" alt="Изображение">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Данные склада (можно заменить на запрос к API)
+        const stockItems = [
+            { id: 10, name: "Корпус реактора ВВЭР", img: "img/image10.jpg", status: "reserved" },
+            { id: 11, name: "Парогенератор", img: "img/image11.jpg", status: "in-stock" },
+            { id: 12, name: "Компенсатор давления", img: "img/image12.jpg", status: "in-stock" },
+            { id: 13, name: "Колонное оборудование", img: "img/image13.jpg", status: "shipped" },
+            { id: 14, name: "Трубопроводная арматура", img: "img/image14.jpg", status: "in-stock" },
+            { id: 15, name: "Устройство локализации расплава активной зоны", img: "img/image15.jpg", status: "reserved" },
+            { id: 16, name: "Паровой котел КВ-ГМ-180", img: "img/image16.jpg", status: "in-stock" },
+            { id: 17, name: "Колонна ректификационная", img: "img/image17.jpg", status: "shipped" }
+        ];
+
+        // Генерация карточек
+        function renderStock(items) {
+            const container = document.getElementById('stockGrid');
+            container.innerHTML = '';
+
+            items.forEach(item => {
+                const statusText = 
+                    item.status === 'in-stock' ? 'В наличии' :
+                    item.status === 'reserved' ? 'В резерве' : 'Отгружено';
+                const statusClass = 
+                    item.status === 'in-stock' ? 'in-stock' :
+                    item.status === 'reserved' ? 'reserved' : 'shipped';
+
+                const card = `
+                    <div class="col-md-4 col-12 stock-item" data-status="${item.status}" data-name="${item.name.toLowerCase()}">
+                        <div class="card stock-card h-100 shadow-sm">
+                            <img src="${item.img}" class="img-thumbnail w-100" style="aspect-ratio: 4/3; object-fit: cover;"
+                                 data-bs-toggle="modal" data-bs-target="#imageModal"
+                                 data-name="${item.name}" data-img="${item.img}">
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title fw-bold">${item.name}</h6>
+                                <div class="mt-auto">
+                                    <span class="badge badge-stock badge-${statusClass}">${statusText}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+
+            // Назначаем обработчик для модального окна
+            document.querySelectorAll('[data-bs-toggle="modal"]').forEach(img => {
+                img.addEventListener('click', function () {
+                    const name = this.getAttribute('data-name');
+                    const src = this.getAttribute('data-img');
+                    document.getElementById('modalTitle').textContent = name;
+                    document.getElementById('modalImg').src = src;
+                });
+            });
+        }
+
+        // Фильтрация
+        function filterStock() {
+            const status = document.getElementById('statusFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            const filtered = stockItems.filter(item => {
+                const matchStatus = !status || item.status === status;
+                const matchSearch = !search || item.name.toLowerCase().includes(search);
+                return matchStatus && matchSearch;
+            });
+
+            renderStock(filtered);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStock(stockItems);
+            document.getElementById('statusFilter').addEventListener('change', filterStock);
+            document.getElementById('searchInput').addEventListener('input', filterStock);
+        });
+    </script>
+</body>
+</html>
